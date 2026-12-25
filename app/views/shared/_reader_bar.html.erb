@@ -1,0 +1,19 @@
+<%# Listen, text size and night mode. Locals: link (optional), title %>
+<div class="reader-bar">
+  <% if link %>
+    <a class="listen" href="<%= link.link %>" target="_blank" rel="noopener" data-listen="<%= listen_url(link) %>" data-title="<%= title %>" data-play-label="<%= t('site.listen') %>" data-stop-label="<%= t('site.stop') %>">
+      <svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>
+      <svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v10H3z"/></svg>
+      <span data-listen-label><%= t('site.listen') %></span>
+    </a>
+  <% end %>
+  <div class="reader-bar__sizes">
+    <button type="button" class="tool tool--bigger" data-resize="2" aria-label="<%= t('site.bigger') %>"><%= t('site.letter') %>+</button>
+    <button type="button" class="tool tool--smaller" data-resize="-2" aria-label="<%= t('site.smaller') %>"><%= t('site.letter') %>-</button>
+    <button type="button" class="tool" data-night-toggle aria-pressed="false" aria-label="<%= t('site.night') %>"><%= render 'shared/icon', name: :moon %></button>
+  </div>
+</div>
+<% if link %>
+  <div class="player <%= 'player--video' if link.you_tube? %>" data-player hidden></div>
+<% end %>
+<p class="resume" data-resume hidden><a href="#"><%= t('site.resume') %></a></p>

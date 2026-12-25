@@ -1,60 +1,71 @@
-<div class="container">
-  <div class="row">
-    <div class="col col-md-8 col-12">
-      <% if @chapter.links.present? %>
-        <div class="<%= "col-md-12"  %>">
-          <div class="mt-3 mb-3">
-            <iframe width="100%" height="300" scrolling="no" frameborder="no" src="<%= @chapter.links.first.link %>"></iframe>
-          </div>
-        </div>
+<% chapters = ordered_chapters(@poem) %>
+<% whole_poem = chapters.size == 1 %>
+<% lines = @chapter.lines.to_a %>
+<% subject = chapter_subject(@chapter) %>
+<div class="wrap page columns">
+  <main class="columns__main">
+    <p class="crumb">
+      <% if whole_poem %>
+        <%= link_to t('navbar.poems'), root_path %>
+      <% else %>
+        <%= link_to @poem.name, poem_path(@poem.id, locale: I18n.locale) %>
       <% end %>
-      <div class="col col-12 footer-links">
-        <%= link_to t('general.previous'), previous_chapter_path(id: @chapter.id), class: 'btn anchor-btn' %>
-        <a href="https://www.facebook.com/sharer/sharer.php?u=<%= chapter_url(@chapter) %>&quote=<%= @chapter.lines.first.readable_body %>&url=<%= chapter_url(@chapter) %> " target="_blank">
-          <%= image_tag 'facebook.png', height: '50px' %>
-        </a>
-        <a href="http://twitter.com/share?text=<%= @chapter.lines.first.readable_body %> @bordaelmadyh&url=<%= chapter_url(@chapter) %>&hashtags=المصطفي,البردة,مدح" target="_blank">
-          <%= image_tag 'twitter.png', height: '50px' %>
-        </a>
-        <%= link_to t('general.next'), next_chapter_path(id: @chapter.id), class: 'btn anchor-btn' %>
-      </div>
+    </p>
+    <h1 class="page-title"><%= chapter_heading(@poem, @chapter) %></h1>
+    <p class="page-note"><%= safe_join([(subject if !whole_poem && subject != @chapter.name), (@poem.author.presence if whole_poem), verses_count(lines.size)].compact, t('site.comma')) %></p>
 
-      <% @chapter.poem.prefix_lines.map.with_index do |line, index| %>
-        <div class="col col-12 mb-3 text-center">
-          <div class="line-container mt-3">
-            <% if @poem.sides? %>
-              <p class="text-right werd-desc"> <%= line.body_parts.first %> </p>
-              <p class="text-left werd-desc"> <%= line.body_parts.second %> </p>
-            <% else %>
-              <% line.body_parts.map do |part| %>
-                <p class="text-center werd-desc"> <%= part %> </p>
-              <% end %>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
+    <%= render 'shared/reader_bar', link: @chapter.links.first, title: sharing_title %>
+    <%= render 'shared/refrain', lines: @poem.prefix_lines %>
 
-      <% @chapter.lines.map.with_index do |line, index| %>
-        <div class="col col-12 mb-1 text-center">
-          <div class="line-container green mt-1">
-            <% if @poem.sides? %>
-              <p class="text-right"> <%= line.body_parts.first %> </p>
-              <p class="text-left"> <%= line.body_parts.second %> </p>
-            <% else %>
-              <% line.body_parts.map do |part| %>
-                <p class="text-center"> <%= part %> </p>
-              <% end %>
+    <ol class="verses" lang="ar" dir="rtl" data-lines="chapter-<%= @chapter.id %>">
+      <% lines.each.with_index(1) do |line, number| %>
+        <% first, *rest = line.body_parts %>
+        <li class="verse" id="l<%= number %>" data-line="<%= number %>">
+          <span class="verse__first" data-text><%= first %></span>
+          <span class="verse__second">
+            <button type="button" class="verse__number" data-line-button aria-expanded="false" aria-label="<%= t('site.verse_options', number: local_number(number)) %>"><%= local_number(number) %></button>
+            <span class="verse__text" data-text><%= safe_join(rest, tag.br) %></span>
+          </span>
+        </li>
+      <% end %>
+      <li hidden><%= render 'shared/verse_actions' %></li>
+    </ol>
+
+    <% following = neighbour_chapter(@poem, @chapter, 1) %>
+    <% preceding = neighbour_chapter(@poem, @chapter, -1) %>
+    <% if following %>
+      <%= render 'shared/next_card', path: chapter_path(following), label: t('site.next_chapter'), title: chapter_subject(following) %>
+    <% elsif (next_poem = neighbour_poem(@poem, 1)) %>
+      <%= render 'shared/next_card', path: poem_path(next_poem.id, locale: I18n.locale), label: t('site.next_poem'), title: next_poem.name %>
+    <% end %>
+    <% if preceding %>
+      <%= link_to "#{t('site.previous_chapter')}: #{chapter_subject(preceding)}", chapter_path(preceding), class: 'previous-link' %>
+    <% elsif whole_poem && (previous_poem = neighbour_poem(@poem, -1)) %>
+      <%= link_to "#{t('site.previous_poem')}: #{previous_poem.name}", poem_path(previous_poem.id, locale: I18n.locale), class: 'previous-link' %>
+    <% end %>
+  </main>
+
+  <aside class="columns__side">
+    <% if whole_poem %>
+      <h2 class="section-title"><%= t('site.more_poems') %></h2>
+      <ul class="rows rows--large">
+        <% @related_poems.each do |poem| %>
+          <li><%= link_to poem.name, poem_path(poem.id, locale: I18n.locale) %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <% numbers = chapter_numbers(chapters) %>
+      <h2 class="section-title"><%= t('site.chapters') %></h2>
+      <ul class="side-list">
+        <% chapters.each do |chapter| %>
+          <li>
+            <%= link_to chapter_path(chapter), 'aria-current': ('page' if chapter == @chapter) do %>
+              <span class="side-list__number"><%= local_number(numbers[chapter.id]) if numbers[chapter.id] %></span>
+              <span><%= chapter_subject(chapter) %></span>
             <% end %>
-          </div>
-          <span class="line-index"><%= index + 1 %>/<%= @chapter.lines.size %></span>
-        </div>
-      <% end %>
-    </div>
-    <div class="col col-md-4 col-sm-12 ">
-      <% @related_poems.map.with_index do |poem, index| %>
-        <%= render "poems/preview", poem: poem %>
-      <% end %>
-    </div>
-  </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </aside>
 </div>
-

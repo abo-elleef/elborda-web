@@ -1,50 +1,28 @@
-<div class="container">
-  <div class="row" id="poem_quick_view">
-    <% @poem.chapters.order(id: :asc).map do |chapter| %>
-      <% links = chapter.links.to_a %>
-      <div class="<%= "col-md-3" %>">
-        <div class="card mt-3 mb-3">
-          <div class="card-img-top" style="text-align: center;">
-            <% if links.present? %>
-              <div class="row">
-                <% controls_id = "chapter_#{ chapter.id }_controls" %>
-                <div id="<%= controls_id %>" class="carousel slide col-12" data-ride="carousel" data-interval="100000000">
-                  <div class="carousel-inner">
-                    <% links.map.with_index do |link, link_index| %>
-                      <%= render "media_viewer", link: link, link_index: link_index %>
-                    <% end %>
-                  </div>
-                  <% if links.size > 1 %>
-                    <a class="carousel-control-prev" href="#<%= controls_id %>" role="button" data-slide="prev">
-                      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                      <span class="sr-only">Previous</span>
-                    </a>
-                    <a class="carousel-control-next" href="#<%= controls_id %>" role="button" data-slide="next">
-                      <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                      <span class="sr-only">Next</span>
-                    </a>
-                  <% end %>
-                </div>
-              </div>
-            <% else %>
-              <%= link_to  poem_path(@poem.id) do %>
-                <%= image_tag 'default-icon.png', class: "card-img-top", style: "width: auto !important" %>
-              <% end %>
-            <% end  %>
-          </div>
-          <div class="card-body">
-            <h5 class="card-title"><%= link_to  chapter.name, chapter_path(chapter.id) %></h5>
-            <p class="card-text"> <%= truncate(chapter.desc, length: 200)  %></p>
-          </div>
-        </div>
-      </div>
+<% chapters = @poem.chapters.includes(:lines).sort_by(&:id) %>
+<% numbers = chapter_numbers(chapters) %>
+<main class="wrap page columns">
+  <div class="poem-intro">
+    <p class="crumb"><%= link_to t('navbar.poems'), root_path %></p>
+    <h1 class="page-title"><%= @poem.name %></h1>
+    <% if @poem.author.present? %><p class="page-note"><%= @poem.author %></p><% end %>
+    <% if @poem.desc.present? %><p class="page-note"><%= @poem.desc %></p><% end %>
+    <% if chapters.any? %>
+      <%= link_to t('site.start_reading'), chapter_path(chapters.first), class: 'button button--solid' %>
     <% end %>
+    <%= render 'shared/refrain', lines: @poem.prefix_lines %>
   </div>
-  <div class="row">
-    <div class="col offset-md-2 col-md-8">
-      <%= link_to t('general.previous'), previous_poem_path(id: @poem.id), class: 'btn anchor-btn mb-3 mt-3' %>
-      <%= link_to t('general.next'), next_poem_path(id: @poem.id), class: 'btn float-right anchor-btn mb-3 mt-3' %>
-    </div>
-  </div>
-</div>
-
+  <ol class="poem-chapters">
+    <% chapters.each do |chapter| %>
+      <li>
+        <%= link_to chapter_path(chapter), class: 'chapter-row' do %>
+          <span class="chapter-row__number"><%= local_number(numbers[chapter.id]) if numbers[chapter.id] %></span>
+          <span class="chapter-row__body">
+            <span class="chapter-row__title"><%= chapter_subject(chapter) %></span>
+            <% if chapter.lines.any? %><span class="chapter-row__first" lang="ar" dir="rtl"><%= chapter.lines.first.body_parts.first %></span><% end %>
+          </span>
+          <span class="chapter-row__count"><%= verses_count(chapter.lines.size) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</main>

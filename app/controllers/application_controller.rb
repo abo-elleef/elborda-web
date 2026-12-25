@@ -4,6 +4,8 @@ class ApplicationController < ActionController::Base
   
   include Pagy::Backend
 
+  FEATURED_POEM_ID = 1 # بردة المديح
+
   def home
     @poems = Poem.includes(:links, {chapters: [:lines, :links]}).where(published: true).all
     @poem ||= params[:id].present? ? @poems.find(params[:id]) : @poems.sample
@@ -49,9 +51,14 @@ class ApplicationController < ActionController::Base
 
   def grid_home
     respond_to do |format|
-      @pagy, @poems = pagy(Poem.includes(:links, {chapters: [:lines, :links]}).published.order(id: :asc))
       format.html do
         @header = t('navbar.poems')
+        # Titles only: the list and the search never need the verses.
+        @poems = Poem.published.order(id: :asc).select(:id, :name, :name_en, :name_fr).to_a
+        @featured = Poem.published.find_by(id: FEATURED_POEM_ID)
+        @werds = Werd.all
+        @dalaels = Dalael.published
+        @salats = Salat.published
         render 'layouts/grid_home'
       end
       format.json do

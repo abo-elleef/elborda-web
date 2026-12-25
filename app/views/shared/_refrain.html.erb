@@ -1,0 +1,7 @@
+<% if lines.any? %>
+  <div class="refrain" lang="ar" dir="rtl">
+    <% lines.each do |line| %>
+      <p><% line.body_parts.each do |part| %><span><%= part %></span><% end %></p>
+    <% end %>
+  </div>
+<% end %>

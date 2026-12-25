@@ -7,14 +7,14 @@ class ChaptersController < ApplicationController
   end
 
   def next
-    @chapter = Chapter.where(" id >  #{params[:id]}").first || Chapter.last
+    @chapter = Chapter.where("id > ?", params[:id]).order(:id).first || Chapter.last
     @poem = @chapter.poem
     set_related_poems
     render :show
   end
 
   def previous
-    @chapter = Chapter.where(" id <  #{params[:id]}").last || Chapter.first
+    @chapter = Chapter.where("id < ?", params[:id]).order(:id).last || Chapter.first
     @poem = @chapter.poem
     set_related_poems
     render :show

@@ -1,35 +1,73 @@
-<div class="container">
-  <div class="row">
-    <div class="col-md-12">
-      <div id="poem_list" class="row flex-row">
-        <% @poems.map do |poem| %>
-          <% link = poem.main_link %>
-          <div class="col-md-3  col-12">
-            <%= render "poems/preview", poem: poem %>
-          </div>
-        <% end %>
-
+<% if @featured %>
+  <% opening = ordered_chapters(@featured).first&.lines&.first %>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__intro">
+        <h1><%= @featured.name %></h1>
+        <% if @featured.author.present? %><p><%= @featured.author %></p><% end %>
+        <div class="hero__actions">
+          <%= link_to t('site.start_reading'), chapter_path(ordered_chapters(@featured).first), class: 'button button--solid' %>
+          <%= link_to t('site.chapters'), poem_path(@featured.id, locale: I18n.locale), class: 'button' %>
+        </div>
       </div>
+      <% if opening %>
+        <p class="hero__verse" lang="ar" dir="rtl"><% opening.body_parts.each do |part| %><span><%= part %></span><% end %></p>
+      <% end %>
     </div>
-    <div id="pagination-container">
-      <%== pagy_bootstrap_nav(@pagy) %>
-    </div>
-  </div>
-</div>
-
-
-<% if false %>
-  <div class="container">
-    <div class="row">
-      <div class="col offset-md-2 col-md-8" id="poem_quick_view">
-        <%= render 'poems/poem_quick_view'%>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col offset-md-2 col-md-8">
-        <%= link_to t('general.previous'), previous_poem_path(id: @poem.id), class: 'btn anchor-btn mb-3 mt-3' %>
-        <%= link_to t('general.next'), next_poem_path(id: @poem.id), class: 'btn float-right anchor-btn mb-3 mt-3' %>
-      </div>
-    </div>
-  </div>
+  </section>
 <% end %>
+
+<main class="wrap page">
+  <div class="search" id="search">
+    <label for="search-input"><%= t('site.search_label') %></label>
+    <input id="search-input" type="search" autocomplete="off" placeholder="<%= t('site.search_hint') %>" data-search>
+  </div>
+  <div class="results" data-results hidden>
+    <p class="results__status" role="status" data-results-status data-found="<%= t('site.results_found') %>" data-none="<%= t('site.results_none') %>"></p>
+    <ul class="rows rows--large" data-results-list></ul>
+  </div>
+
+  <div data-browse>
+    <section class="home-section">
+      <h2 class="section-title"><%= t('navbar.dalaels') %></h2>
+      <a class="today" href="<%= dalaels_path %>" data-today hidden>
+        <span><span class="today__label"><%= t('site.today') %></span><span class="today__name" data-today-name></span></span>
+        <span class="today__go"><%= t('site.read') %></span>
+      </a>
+      <ul class="days" data-kind="<%= t('navbar.dalaels') %>">
+        <% @dalaels.each do |dalael| %>
+          <li><%= link_to dalael.name, object_path(dalael), data: { weekday: weekday_of(dalael) } %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <div class="columns home-section">
+      <section class="columns__main">
+        <h2 class="section-title"><%= t('navbar.werds') %></h2>
+        <ul class="rows rows--grid" data-kind="<%= t('site.kind_werd') %>">
+          <% @werds.each do |werd| %>
+            <li><%= link_to werd.name, object_path(werd) %></li>
+          <% end %>
+        </ul>
+      </section>
+      <section class="columns__side">
+        <h2 class="section-title"><%= t('navbar.salats') %></h2>
+        <ul class="rows" data-kind="<%= t('site.kind_salat') %>">
+          <% @salats.each do |salat| %>
+            <li><%= link_to salat.name, object_path(salat) %></li>
+          <% end %>
+        </ul>
+      </section>
+    </div>
+
+    <section class="home-section" id="poems">
+      <h2 class="section-title"><%= t('navbar.poems') %></h2>
+      <ul class="rows rows--poems rows--folded" data-kind="<%= t('site.kind_poem') %>">
+        <% @poems.each do |poem| %>
+          <li><%= link_to poem.name, poem_path(poem.id, locale: I18n.locale) %></li>
+        <% end %>
+      </ul>
+      <button type="button" class="button show-all" data-show-all hidden><%= t('site.show_all', count: local_number(@poems.size)) %></button>
+    </section>
+  </div>
+</main>

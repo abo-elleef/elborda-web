@@ -2,7 +2,6 @@
 <% numbers = chapter_numbers(chapters) %>
 <main class="wrap page columns">
   <div class="poem-intro">
-    <p class="crumb"><%= link_to t('navbar.poems'), root_path %></p>
     <h1 class="page-title"><%= @poem.name %></h1>
     <% if @poem.author.present? %><p class="page-note"><%= @poem.author %></p><% end %>
     <% if @poem.desc.present? %><p class="page-note"><%= @poem.desc %></p><% end %>

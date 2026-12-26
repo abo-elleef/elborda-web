@@ -48,27 +48,61 @@
     var box = one('[data-player]');
     if (!button || !box) { return; }
     var label = one('[data-listen-label]', button);
+    var soundCloud = button.getAttribute('data-source') === 'sound_cloud';
+    var widget = null;
     button.setAttribute('role', 'button');
-    button.setAttribute('aria-expanded', 'false');
+    showPlaying(false);
 
-    function toggle(event) {
-      event.preventDefault();
+    function showPlaying(playing) {
+      button.setAttribute('aria-pressed', playing);
+      label.textContent = button.getAttribute(playing ? 'data-stop-label' : 'data-play-label');
+    }
+    function openFrame() {
+      var frame = document.createElement('iframe');
+      frame.src = button.getAttribute('data-listen');
+      frame.title = button.getAttribute('data-title');
+      frame.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+      frame.setAttribute('allowfullscreen', '');
+      box.appendChild(frame);
+      box.hidden = false;
+      return frame;
+    }
+    // SoundCloud is driven through its Widget API: that skips the "Play on
+    // SoundCloud" prompt phones get, and tells us when sound really starts.
+    // If the browser refuses to start it, the player stays there to be tapped.
+    function startSoundCloud() {
+      var frame = openFrame();
+      var script = document.createElement('script');
+      button.setAttribute('aria-busy', 'true');
+      script.src = 'https://w.soundcloud.com/player/api.js';
+      script.onerror = function () { button.removeAttribute('aria-busy'); };
+      script.onload = function () {
+        var events = window.SC.Widget.Events;
+        widget = window.SC.Widget(frame);
+        widget.bind(events.READY, function () {
+          button.removeAttribute('aria-busy');
+          widget.play();
+        });
+        widget.bind(events.PLAY, function () { showPlaying(true); });
+        widget.bind(events.PAUSE, function () { showPlaying(false); });
+        widget.bind(events.FINISH, function () { showPlaying(false); });
+      };
+      document.head.appendChild(script);
+    }
+    function toggleVideo() {
       var opening = box.hidden;
       box.innerHTML = '';
-      if (opening) {
-        var frame = document.createElement('iframe');
-        frame.src = button.getAttribute('data-listen');
-        frame.title = button.getAttribute('data-title');
-        frame.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
-        frame.setAttribute('allowfullscreen', '');
-        box.appendChild(frame);
-      }
-      box.hidden = !opening;
-      button.setAttribute('aria-expanded', opening);
-      label.textContent = button.getAttribute(opening ? 'data-stop-label' : 'data-play-label');
+      if (opening) { openFrame(); } else { box.hidden = true; }
+      showPlaying(opening);
     }
-    button.addEventListener('click', toggle);
-    button.addEventListener('keydown', function (event) { if (event.key === ' ') { toggle(event); } });
+    function press(event) {
+      event.preventDefault();
+      if (!soundCloud) { toggleVideo(); }
+      else if (widget) { if (button.getAttribute('aria-pressed') === 'true') { widget.pause(); } else { widget.play(); } }
+      else if (box.hidden) { startSoundCloud(); }
+    }
+    button.addEventListener('click', press);
+    button.addEventListener('keydown', function (event) { if (event.key === ' ') { press(event); } });
   }
 
   // ---- Tap a verse: keep my place, copy, share
@@ -81,7 +115,12 @@
     var open = null;
     var markButton = one('[data-action="mark"]', actions);
     var copyButton = one('[data-action="copy"]', actions);
-    var copyLabel = copyButton.textContent;
+
+    function name(button, attribute) {
+      var text = button.getAttribute(attribute);
+      button.setAttribute('aria-label', text);
+      button.title = text;
+    }
 
     function marked() { return read(key); }
     function numberOf(line) { return line.getAttribute('data-line'); }
@@ -111,8 +150,11 @@
       line.classList.add('is-open');
       one('[data-line-button]', line).setAttribute('aria-expanded', 'true');
       line.appendChild(actions);
-      markButton.textContent = markButton.getAttribute(marked() === numberOf(line) ? 'data-off' : 'data-on');
-      copyButton.textContent = copyLabel;
+      var isMarked = marked() === numberOf(line);
+      markButton.setAttribute('aria-pressed', isMarked);
+      name(markButton, isMarked ? 'data-off' : 'data-on');
+      copyButton.classList.remove('is-done');
+      name(copyButton, 'data-label');
       actions.hidden = false;
     }
     function copy(text, done) {
@@ -149,7 +191,10 @@
       close();
     });
     copyButton.addEventListener('click', function () {
-      copy(textOf(open), function () { copyButton.textContent = copyButton.getAttribute('data-done'); });
+      copy(textOf(open), function () {
+        copyButton.classList.add('is-done');
+        name(copyButton, 'data-done');
+      });
     });
     one('[data-action="share"]', actions).addEventListener('click', function () {
       var text = textOf(open);
@@ -211,6 +256,38 @@
     }
   }
 
+  // ---- "6 of 61" in the bar, following the reader down the page
+  function place() {
+    var label = one('[data-place]');
+    var lines = all('.dhikr [data-line]');
+    if (!label || !lines.length) { return; }
+    var text = label.getAttribute('data-place');
+    var waiting = false;
+
+    function update() {
+      waiting = false;
+      var top = one('.reader-bar').getBoundingClientRect().bottom;
+      var first = lines[0].getBoundingClientRect().top;
+      var last = lines[lines.length - 1].getBoundingClientRect().bottom;
+      // The point being read moves from the top of the screen to the bottom
+      // as the text goes by, so the count reaches both the first and last line.
+      var room = Math.max(1, (last - first) - (window.innerHeight - top));
+      var done = Math.max(0, Math.min(1, (top - first) / room));
+      var lead = Math.max(0, Math.min(100, top - first));
+      var eye = top + lead + (window.innerHeight - top - lead) * done;
+      var low = 0, high = lines.length - 1;
+      while (low < high) {
+        var middle = Math.ceil((low + high) / 2);
+        if (lines[middle].getBoundingClientRect().top <= eye) { low = middle; } else { high = middle - 1; }
+      }
+      label.textContent = text.replace('%n', digits(low + 1)).replace('%t', digits(lines.length));
+    }
+    function later() { if (!waiting) { waiting = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    update();
+  }
+
   // ---- Home: search, today's hizb, full poem list
   function normalize(text) {
     return text.toLowerCase()
@@ -256,7 +333,14 @@
       });
     }
     input.addEventListener('input', update);
-    if (location.hash === '#search') { input.focus(); }
+    if (location.hash === '#search-input') { input.focus(); }
+    // Already on this page: focus inside the tap, so phones open the keyboard.
+    each(all('[data-search-link]'), function (link) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        input.focus();
+      });
+    });
     update();
   }
   function today() {
@@ -277,6 +361,6 @@
     });
   }
 
-  function start() { readingTools(); player(); verses(); counters(); search(); today(); showAll(); }
+  function start() { readingTools(); player(); verses(); counters(); place(); search(); today(); showAll(); }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();

@@ -5,7 +5,6 @@ module SiteHelper
   EASTERN_DIGITS = '٠١٢٣٤٥٦٧٨٩'
   PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
   DIACRITICS = /[\u064B-\u065F\u0670\u0640]/
-  BASMALA = '﷽'
   # Below this a counter is more work than counting on your fingers.
   COUNTER_FROM = 10
   WEEKDAYS = { 'احد' => 0, 'اثنين' => 1, 'ثلاثاء' => 2, 'اربعاء' => 3, 'خميس' => 4, 'جمعه' => 5, 'سبت' => 6 }.freeze
@@ -39,7 +38,7 @@ module SiteHelper
     return url + (url.include?('?') ? '&' : '?') + 'autoplay=1' if link.you_tube?
 
     url = url.gsub(/([?&])(auto_play|visual)=[^&]*/) { Regexp.last_match(1) }.gsub(/&{2,}/, '&').sub('?&', '?').chomp('&')
-    "#{url}&auto_play=true&visual=false"
+    "#{url}&auto_play=false&visual=false"
   end
 
   # ---- Poems and chapters
@@ -48,11 +47,11 @@ module SiteHelper
     poem.chapters.sort_by(&:id)
   end
 
-  # Numbers for the chapter list. In the Burda only the ten "الفصل ..." chapters
-  # are numbered, not the two poems that follow them.
+  # Numbers for the chapter list, up to the last "الفصل ...": the Burda is
+  # followed by two separate poems, which are not chapters of it.
   def chapter_numbers(chapters)
-    named = chapters.select { |chapter| chapter.read_attribute(:name).to_s.start_with?('الفصل') }
-    (named.presence || chapters).each.with_index(1).to_h { |chapter, number| [chapter.id, number] }
+    last = chapters.rindex { |chapter| chapter.read_attribute(:name).to_s.include?('الفصل') } || -1
+    chapters[0..last].each.with_index(1).to_h { |chapter, number| [chapter.id, number] }
   end
 
   # The subject says more than "الفصل الثالث", so it leads when there is one.
@@ -81,10 +80,6 @@ module SiteHelper
     text.to_s.gsub(DIACRITICS, '').tr('أإآٱ', 'ا').tr('ة', 'ه')
   end
 
-  def basmala?(line)
-    line.body.to_s.strip == BASMALA
-  end
-
   # The repetitions worth a tap counter, or nil. Lines that give a choice
   # ("٧ أو ٧٠ مرة") or several numbers stay as plain text.
   def counter_goal(line)
@@ -94,9 +89,8 @@ module SiteHelper
 
   # Escapes the text, then marks repetitions and Quran.
   def dhikr_text(body)
-    html = h(body.to_s.strip).to_str
+    html = mark_quran(h(body.to_s.strip).to_str)
     html = html.gsub(/\([^()]{1,60}\)/) { |note| times?(note) ? content_tag(:span, note[1..-2].strip.html_safe, class: 'times') : note }
-    html = html.gsub(/﴿[^﴾]*﴾/) { |ayah| content_tag(:span, ayah.html_safe, class: 'ayah') }
     html.gsub(/\r?\n/, '<br>').html_safe
   end
 
@@ -118,6 +112,24 @@ module SiteHelper
   end
 
   private
+
+  # Quran is what stands between ﴿ and ﴾. Lines without brackets are recognised
+  # by their signs: up to the last numbered ۝, or, when there are only pause
+  # signs, the whole line but its closing "(ثلاثا)". Unsigned verses need ﴿ ﴾.
+  def mark_quran(html)
+    return html.gsub(/﴿[^﴾]*﴾/) { |ayah| ayah_span(ayah) } if html.include?('﴿')
+
+    signed = html.match(/\A.*\u06DD\s*[٠-٩۰-۹\d]*/m)
+    return ayah_span(signed[0]) + signed.post_match if signed
+    return html unless html.match?(/[\u06D6-\u06DB]/)
+
+    ayah, note = html.match(/\A(.*?)(\s*\([^()]*\)[^()]*)?\z/m).captures
+    "#{ayah_span(ayah)}#{note}"
+  end
+
+  def ayah_span(text)
+    content_tag(:span, text.html_safe, class: 'ayah').to_str
+  end
 
   # "(ثلاثاً)", "(١٠٠ مرة)", "(٣ مرات الصبح والمغرب)": how often to say the line.
   def times?(note)

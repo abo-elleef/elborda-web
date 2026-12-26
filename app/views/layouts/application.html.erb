@@ -50,7 +50,7 @@
       <div class="wrap">
         <a class="brand" href="/"><%= t('site.name') %></a>
         <nav class="site-tools" aria-label="<%= t('site.tools') %>">
-          <a href="/#search"><%= render 'shared/icon', name: :search %><%= t('site.search') %></a>
+          <a href="/#search-input" data-search-link><%= render 'shared/icon', name: :search %><%= t('site.search') %></a>
           <a href="https://play.google.com/store/apps/details?id=com.ionicframework.borda215096" target="_blank" rel="noopener"><%= t('site.app') %></a>
           <details>
             <summary><%= { ar: 'العربية', en: 'English', fr: 'Français' }[I18n.locale] %></summary>

@@ -48,6 +48,10 @@ $title: 'Aref Ruqaa', 'Amiri', serif;
   --line: #C9D7CE;
   --reading: 26px;
 }
+// Sized so that a hemistich stays on one line on narrow phones.
+@media (max-width: 389px) {
+  :root { --reading: 25px; }
+}
 @media (min-width: 900px) {
   :root { --reading: 30px; }
 }
@@ -81,7 +85,7 @@ a:hover { color: var(--ink); }
 button, input { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
 .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
 .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -100,8 +104,7 @@ button { cursor: pointer; }
 .languages { position: absolute; inset-inline-end: 0; z-index: 5; min-width: 130px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); }
 .languages [aria-current] { font-weight: 600; background: var(--tint); border-radius: 5px; }
 
-// The striped edge of the mantle (al-burda)
-.selvedge { height: 10px; background: repeating-linear-gradient(90deg, #0B5D45 0, #0B5D45 18px, #F4F8F5 18px, #F4F8F5 21px, #A12B22 21px, #A12B22 25px, #F4F8F5 25px, #F4F8F5 28px); }
+.selvedge { height: 3px; background: #0B5D45; }
 
 .site-footer { border-top: 1px solid var(--line); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 0 24px; padding-top: 14px; padding-bottom: 22px; }
@@ -110,7 +113,6 @@ button { cursor: pointer; }
 // ---- Page heads
 .page { padding-top: 14px; padding-bottom: 48px; }
 .page--narrow { max-width: 800px; }
-.crumb a { display: inline-block; padding: 6px 0; font-size: 15px; line-height: 1.7; }
 .page-title { font-family: $title; font-weight: 700; font-size: 40px; line-height: 1.5; }
 .page-note { color: var(--muted); }
 .page-note--instruction { color: var(--red); }
@@ -127,12 +129,14 @@ button { cursor: pointer; }
 
 // ---- Reading
 .reader-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.reader-bar__place { color: var(--green); font-size: 17px; font-weight: 600; white-space: nowrap; }
 .reader-bar__sizes { display: flex; margin-inline-start: auto; }
 .listen { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--green); color: var(--on-green); font-size: 16px; font-weight: 600; text-decoration: none; }
 .listen:hover { color: var(--on-green); }
 .listen svg { width: 16px; height: 16px; fill: currentColor; }
-.listen .stop, .listen[aria-expanded="true"] .play { display: none; }
-.listen[aria-expanded="true"] .stop { display: block; }
+.listen .stop, .listen[aria-pressed="true"] .play { display: none; }
+.listen[aria-pressed="true"] .stop { display: block; }
+.listen[aria-busy="true"] { opacity: 0.7; }
 .tool { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font-weight: 600; }
 .tool--bigger { font-size: 23px; }
 .tool--smaller { font-size: 16px; }
@@ -142,26 +146,35 @@ button { cursor: pointer; }
 
 .resume { display: flex; align-items: center; min-height: 44px; font-size: 15px; }
 
-.refrain { padding: 16px 0 12px; font-family: $text; font-size: 24px; font-size: calc(var(--reading) - 2px); line-height: 1.9; color: var(--red); text-align: center; }
-.refrain p + p { margin-top: 6px; }
-.refrain span { display: block; }
 
 .verses, .dhikr { font-family: $text; font-size: var(--reading); }
 .verses { line-height: 1.85; }
-.verse { display: flex; flex-wrap: wrap; column-gap: 20px; padding: 12px 6px; border-top: 1px solid var(--line); cursor: pointer; scroll-margin-top: 70px; }
+.verse { display: flex; flex-wrap: wrap; column-gap: 20px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; scroll-margin-top: 70px; }
 .verse__first { flex: 1 1 250px; }
-.verse__second { flex: 1 1 290px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.verse__second { flex: 1 1 290px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+// Lines show no numbers. The button stays for keyboards and screen readers,
+// and appears only when reached with the Tab key.
+.verse, .dhikr__line { position: relative; }
+.verse__number { position: absolute; top: 0; inset-inline-start: 0; min-width: 32px; min-height: 32px; padding: 0; border: 0; background: var(--bg); color: var(--muted); font-family: $ui; font-size: 14px; line-height: 32px; }
+.verse__number:not(:focus-visible) { width: 1px; min-width: 0; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+.refrain { color: var(--red); }
+.refrain .verse { cursor: auto; }
+.refrain .verse:first-child { border-top: 0; }
 .verse__text { text-align: end; margin-inline-start: auto; }
-.verse__number { flex: none; min-width: 32px; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--muted); font-family: $ui; font-size: 14px; line-height: 32px; text-align: start; }
 .is-open, .is-marked { background: var(--tint); }
 
-.verse-actions { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 4px; font-family: $ui; line-height: 1.4; cursor: default; }
+.verse-actions { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; cursor: default; }
+.verse-action { display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--green); }
+.verse-action:hover { background: var(--bg); }
+.verse-action .icon { width: 20px; height: 20px; }
+.verse-action[aria-pressed="true"] .icon { fill: currentColor; }
+.verse-action .icon + .icon, .verse-action.is-done .icon { display: none; }
+.verse-action.is-done .icon + .icon { display: block; }
 
 .dhikr { padding-top: 16px; line-height: 2.05; }
-.dhikr__line { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 7px 0; cursor: pointer; scroll-margin-top: 70px; }
-.dhikr__line p { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
-.dhikr__line .verse__number { align-self: flex-start; margin-top: 10px; text-align: end; }
-.dhikr__line--basmala p { text-align: center; }
+.dhikr__line { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 11px 0; cursor: pointer; scroll-margin-top: 70px; }
+.dhikr__line p { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; text-align: center; }
+.dhikr .verse-actions { justify-content: center; }
 .dhikr__line--counted { padding: 14px 0 18px; border-top: 1px solid var(--line); }
 .times { color: var(--red); font-size: 0.8em; }
 .ayah { color: var(--green); }
@@ -203,13 +216,14 @@ button { cursor: pointer; }
 .chapter-row__count { flex: none; color: var(--muted); font-size: 14px; }
 .poem-intro { flex: 1 1 300px; min-width: 0; }
 .poem-intro .button { margin-top: 18px; }
-.poem-intro .refrain { text-align: start; padding-top: 22px; }
+.poem-intro .refrain { margin-top: 14px; }
 .poem-chapters { flex: 2 1 340px; min-width: 0; }
 
 // ---- Home
 .hero { background: #0B5D45; color: #FFFFFF; }
 .hero .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 64px; padding-top: 28px; padding-bottom: 32px; }
 .hero__intro, .hero__verse { flex: 1 1 300px; }
+.hero :focus-visible { outline-color: #FFFFFF; }
 .hero h1 { font-family: $title; font-weight: 700; font-size: 44px; line-height: 1.45; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .hero .button { border-color: #FFFFFF; color: #FFFFFF; }
@@ -220,6 +234,8 @@ button { cursor: pointer; }
 .search { padding-top: 24px; }
 .search label { display: block; margin-bottom: 8px; font-weight: 600; }
 .search input { width: 100%; height: 54px; padding: 0 16px; border: 2px solid var(--green); border-radius: 8px; background: var(--field); color: var(--ink); font-size: 18px; }
+.search input { scroll-margin-top: 60px; }
+.search input:focus { outline: 2px solid var(--green); outline-offset: 0; }
 .search input::placeholder { color: var(--muted); opacity: 1; }
 .results__status { padding: 14px 0 8px; color: var(--muted); font-size: 16px; }
 .results a { justify-content: space-between; gap: 16px; }

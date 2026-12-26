@@ -1,5 +1,5 @@
 <div class="verse-actions" dir="<%= text_direction %>" lang="<%= I18n.locale %>" data-verse-actions hidden>
-  <button type="button" class="button button--small" data-action="mark" data-on="<%= t('site.mark') %>" data-off="<%= t('site.unmark') %>"><%= t('site.mark') %></button>
-  <button type="button" class="button button--small" data-action="copy" data-done="<%= t('site.copied') %>"><%= t('site.copy') %></button>
-  <button type="button" class="button button--small" data-action="share"><%= t('site.share') %></button>
+  <button type="button" class="verse-action" data-action="mark" data-on="<%= t('site.mark') %>" data-off="<%= t('site.unmark') %>"><%= render 'shared/icon', name: :mark %></button>
+  <button type="button" class="verse-action" data-action="copy" data-label="<%= t('site.copy') %>" data-done="<%= t('site.copied') %>"><%= render 'shared/icon', name: :copy %><%= render 'shared/icon', name: :check %></button>
+  <button type="button" class="verse-action" data-action="share" aria-label="<%= t('site.share') %>" title="<%= t('site.share') %>"><%= render 'shared/icon', name: :share %></button>
 </div>

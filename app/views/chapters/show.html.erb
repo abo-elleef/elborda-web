@@ -4,13 +4,6 @@
 <% subject = chapter_subject(@chapter) %>
 <div class="wrap page columns">
   <main class="columns__main">
-    <p class="crumb">
-      <% if whole_poem %>
-        <%= link_to t('navbar.poems'), root_path %>
-      <% else %>
-        <%= link_to @poem.name, poem_path(@poem.id, locale: I18n.locale) %>
-      <% end %>
-    </p>
     <h1 class="page-title"><%= chapter_heading(@poem, @chapter) %></h1>
     <p class="page-note"><%= safe_join([(subject if !whole_poem && subject != @chapter.name), (@poem.author.presence if whole_poem), verses_count(lines.size)].compact, t('site.comma')) %></p>
 

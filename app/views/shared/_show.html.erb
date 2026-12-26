@@ -1,8 +1,7 @@
-<%# One wird, day of Dala'il or salat. Locals: object, section (its list: [name, path]) %>
+<%# One wird, day of Dala'il or salat. Locals: object %>
 <% lines = object.lines.to_a %>
 <% goals = lines.to_h { |line| [line.id, counter_goal(line)] } %>
 <main class="wrap page page--narrow">
-  <p class="crumb"><%= link_to section.first, section.last %></p>
   <div class="title-row">
     <h1 class="page-title"><%= object.name %></h1>
     <% if goals.values.any? %>
@@ -13,12 +12,12 @@
     <p class="page-note"><%= object.desc %></p>
   <% end %>
 
-  <%= render 'shared/reader_bar', link: object.links.first, title: object.name %>
+  <%= render 'shared/reader_bar', link: object.links.first, title: object.name, total: lines.size %>
 
   <div class="dhikr" lang="ar" dir="rtl" data-lines="<%= object.class.name.downcase %>-<%= object.id %>">
     <% lines.each.with_index(1) do |line, number| %>
       <% goal = goals[line.id] %>
-      <div class="dhikr__line <%= 'dhikr__line--basmala' if basmala?(line) %> <%= 'dhikr__line--counted' if goal %>" id="l<%= number %>" data-line="<%= number %>">
+      <div class="dhikr__line <%= 'dhikr__line--counted' if goal %>" id="l<%= number %>" data-line="<%= number %>">
         <p data-text><%= dhikr_text(line.body) %></p>
         <button type="button" class="verse__number" data-line-button aria-expanded="false" aria-label="<%= t('site.line_options', number: local_number(number)) %>"><%= local_number(number) %></button>
         <% if goal %>

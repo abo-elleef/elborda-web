@@ -1,7 +1,12 @@
+<%# Laid out like the verses it precedes, without numbers or the tap menu. %>
 <% if lines.any? %>
-  <div class="refrain" lang="ar" dir="rtl">
+  <div class="verses refrain" lang="ar" dir="rtl">
     <% lines.each do |line| %>
-      <p><% line.body_parts.each do |part| %><span><%= part %></span><% end %></p>
+      <% first, *rest = line.body_parts %>
+      <p class="verse">
+        <span class="verse__first"><%= first %></span>
+        <span class="verse__second"><span class="verse__text"><%= safe_join(rest, tag.br) %></span></span>
+      </p>
     <% end %>
   </div>
 <% end %>

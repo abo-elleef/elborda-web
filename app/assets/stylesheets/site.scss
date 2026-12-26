@@ -161,7 +161,8 @@ button { cursor: pointer; }
 .refrain .verse { cursor: auto; }
 .refrain .verse:first-child { border-top: 0; }
 .verse__text { text-align: end; margin-inline-start: auto; }
-.is-open, .is-marked { background: var(--tint); }
+// The shadows widen the highlight without taking width from the text.
+.is-open, .is-marked { background: var(--tint); box-shadow: 12px 0 0 var(--tint), -12px 0 0 var(--tint); }
 
 .verse-actions { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; cursor: default; }
 .verse-action { display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--green); }

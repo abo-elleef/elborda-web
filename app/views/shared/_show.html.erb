@@ -14,6 +14,14 @@
 
   <%= render 'shared/reader_bar', link: object.links.first, title: object.name, total: lines.size %>
 
+  <% if (opening = opening_lines(object)).any? %>
+    <div class="dhikr opening" lang="ar" dir="rtl">
+      <% opening.each do |line| %>
+        <p><%= dhikr_text(line.body) %></p>
+      <% end %>
+    </div>
+  <% end %>
+
   <div class="dhikr" lang="ar" dir="rtl" data-lines="<%= object.class.name.downcase %>-<%= object.id %>">
     <% lines.each.with_index(1) do |line, number| %>
       <% goal = goals[line.id] %>

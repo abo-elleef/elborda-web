@@ -111,6 +111,15 @@ module SiteHelper
     WEEKDAYS.find { |day, _| name.end_with?(day) }&.last
   end
 
+  # Every day of Dala'il al-Khayrat starts with دعاء الاستفتاح, which is kept
+  # as a record of its own.
+  def opening_lines(object)
+    return [] unless object.is_a?(Dalael) && weekday_of(object)
+
+    opening = Dalael.published.detect { |dalael| plain_arabic(dalael.read_attribute(:name)).include?('استفتاح') }
+    opening ? opening.lines.to_a : []
+  end
+
   private
 
   # Quran is what stands between ﴿ and ﴾. Lines without brackets are recognised

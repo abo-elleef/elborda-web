@@ -1,6 +1,59 @@
-<main class="wrap page" lang="en" dir="ltr">
-  <h1 class="page-title">Privacy Policy</h1>
-  <p>No User information is collected</p>
-  <p>All information provided with special access</p>
-  <p>All information is free and available for user with no fees</p>
+<%# Policy of the mobile app, not of this website. Wording comes from the app's docs/privacy-policy.md. %>
+<%# Before publishing: set the dates to the day the page goes live. %>
+<%
+  contact_email = 'a.aboelllef@gmail.com'
+  updated = { ar: '٢٧ ديسمبر ٢٠٢٦', en: '27 December 2026', fr: '27 décembre 2026' }
+  content_for :without_ads, 'true'
+%>
+<main class="wrap page page--narrow policy">
+  <nav class="policy__languages" aria-label="Languages">
+    <a href="#ar" lang="ar">العربية</a>
+    <a href="#en" lang="en">English</a>
+    <a href="#fr" lang="fr">Français</a>
+  </nav>
+
+  <section id="ar" lang="ar" dir="rtl">
+    <h1 class="section-title">سياسة الخصوصية: تطبيق أوراد البرهامية</h1>
+    <p class="page-note">آخر تحديث: <%= updated[:ar] %></p>
+    <ul>
+      <li>لا يطلب التطبيق حسابًا، ولا اسمًا، ولا بريدًا إلكترونيًا، ولا موقعك.</li>
+      <li>تُحفظ إعداداتك وموضع القراءة والمحفوظات والعدّ وأوقات التذكير على هاتفك. لا نستلمها نحن.</li>
+      <li>التذكيرات يضبطها هاتفك نفسه، ولا تحتاج إلى الإنترنت.</li>
+      <li>على iPhone لا يجمع التطبيق أي بيانات عن الاستخدام.</li>
+      <li>على Android يستخدم التطبيق Google Analytics for Firebase لمعرفة الصفحات والأزرار المستخدمة، مع معلومات عامة عن الجهاز ومعرّف للتطبيق. لا يحتوي ذلك على اسمك أو بريدك. تعالج Google هذه البيانات وفق سياسة الخصوصية الخاصة بها.</li>
+      <li>عند تشغيل تسجيل، يتأكد التطبيق من الاتصال بالإنترنت عبر google.com، ثم يفتح مشغّل SoundCloud. تستلم الخدمتان عنوان الإنترنت الخاص بك، وقد يستخدم SoundCloud ملفات تعريف الارتباط وفق سياسته.</li>
+      <li>لا توجد إعلانات في التطبيق، ولا نبيع أي بيانات.</li>
+      <li>لحذف ما على هاتفك، احذف التطبيق. للأسئلة أو لطلب حذف بيانات: <%= mail_to contact_email, dir: 'ltr' %></li>
+    </ul>
+  </section>
+
+  <section id="en" lang="en" dir="ltr">
+    <h1 class="section-title">Privacy policy: the <bdi lang="ar">أوراد البرهامية</bdi> app</h1>
+    <p class="page-note">Last updated: <%= updated[:en] %></p>
+    <ul>
+      <li>The app does not ask for an account, your name, your email address or your location.</li>
+      <li>Your settings, reading position, saved items, counts and reminder times are kept on your phone. We do not receive them.</li>
+      <li>Reminders are set by your phone itself and need no internet.</li>
+      <li>On iPhone the app collects no usage data.</li>
+      <li>On Android the app uses Google Analytics for Firebase to learn which pages and buttons are used, with general device information and an app identifier. This does not include your name or email address. Google processes this data under its own privacy policy.</li>
+      <li>When you play a recording, the app checks the internet connection through google.com and then opens the SoundCloud player. Both services receive your internet address, and SoundCloud may use cookies under its own policy.</li>
+      <li>The app has no ads, and we do not sell any data.</li>
+      <li>To delete what is on your phone, delete the app. For questions, or to ask for data to be deleted: <%= mail_to contact_email, dir: 'ltr' %></li>
+    </ul>
+  </section>
+
+  <section id="fr" lang="fr" dir="ltr">
+    <h1 class="section-title">Politique de confidentialité : l'application <bdi lang="ar">أوراد البرهامية</bdi></h1>
+    <p class="page-note">Dernière mise à jour : <%= updated[:fr] %></p>
+    <ul>
+      <li>L'application ne demande ni compte, ni nom, ni adresse e-mail, ni position.</li>
+      <li>Vos réglages, votre position de lecture, vos éléments enregistrés, vos décomptes et les heures de rappel restent sur votre téléphone. Nous ne les recevons pas.</li>
+      <li>Les rappels sont programmés par votre téléphone lui-même, sans internet.</li>
+      <li>Sur iPhone, l'application ne collecte aucune donnée d'utilisation.</li>
+      <li>Sur Android, l'application utilise Google Analytics for Firebase pour savoir quelles pages et quels boutons sont utilisés, avec des informations générales sur l'appareil et un identifiant de l'application. Cela ne comprend ni votre nom ni votre adresse e-mail. Google traite ces données selon sa propre politique de confidentialité.</li>
+      <li>Lorsque vous lancez un enregistrement, l'application vérifie la connexion via google.com, puis ouvre le lecteur SoundCloud. Ces deux services reçoivent votre adresse internet, et SoundCloud peut utiliser des cookies selon sa propre politique.</li>
+      <li>L'application ne contient pas de publicité et nous ne vendons aucune donnée.</li>
+      <li>Pour supprimer ce qui se trouve sur votre téléphone, supprimez l'application. Pour toute question ou demande de suppression : <%= mail_to contact_email, dir: 'ltr' %></li>
+    </ul>
+  </section>
 </main>

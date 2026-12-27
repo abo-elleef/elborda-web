@@ -77,6 +77,7 @@ class ApplicationController < ActionController::Base
   end
 
   def privacy
+    @header = 'سياسة الخصوصية: تطبيق أوراد البرهامية'
     render 'layouts/privacy'
   end
 

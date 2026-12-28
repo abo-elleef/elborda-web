@@ -4642,3 +4642,6 @@ salat6.lines.create!(body: "اللهمَّ صَلِّ على سَيِّدِنَ�
 
 
 
+
+
+load Rails.root.join("db/seeds/al_hizb_al_akbar.rb")
